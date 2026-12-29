@@ -58,7 +58,7 @@ export const teamInvite = sqliteTable(
 
 /**
  * @deprecated Unused since 0022 moved reporting lines to the org-wide
- * `reporting_line`. Kept so drizzle-kit emits no DROP; 0024 drops it.
+ * `reporting_line`. Kept so drizzle-kit emits no DROP; a later migration drops it.
  */
 export const teamReportingLine = sqliteTable(
   "team_reporting_line",

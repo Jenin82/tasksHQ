@@ -169,6 +169,13 @@
       "when": 1795161604853,
       "tag": "0023_team_admin_role",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1798537044073,
+      "tag": "0024_email_notifications",
+      "breakpoints": true
     }
   ]
 }
