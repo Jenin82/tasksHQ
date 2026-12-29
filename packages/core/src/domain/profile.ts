@@ -1,6 +1,7 @@
 import { and, eq, exists, isNull } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { alias } from "drizzle-orm/sqlite-core";
+import type { DomainContext } from "../activity";
 import { DomainError } from "../errors";
 import { user } from "../schema/auth";
 import { orgMember } from "../schema/org";
@@ -108,4 +109,15 @@ export async function readableProfileAvatarKey(
     viewerId === ownerId ? undefined : exists(sharesOrg),
   ));
   return row ? avatarKey(ownerId, version) : null;
+}
+
+/** Whether the actor gets work item emails (assignments, mentions and updates). */
+export async function getEmailNotifications(ctx: DomainContext): Promise<boolean> {
+  const [row] = await ctx.db.select({ enabled: user.emailNotifications }).from(user).where(eq(user.id, ctx.actorUserId));
+  return row?.enabled ?? true;
+}
+
+/** Mail delivery reads this, so it also applies to mail that is already queued. */
+export async function setEmailNotifications(ctx: DomainContext, input: { enabled: boolean }) {
+  await ctx.db.update(user).set({ emailNotifications: input.enabled }).where(eq(user.id, ctx.actorUserId));
 }

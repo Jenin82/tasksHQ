@@ -13,6 +13,7 @@ it("created the four Better Auth tables with the generated columns", async () =>
   expect(await columns("user")).toEqual([
     "created_at",
     "email",
+    "email_notifications",
     "email_verified",
     "id",
     "image",

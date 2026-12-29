@@ -32,6 +32,8 @@ Reuse current project and workspace permissions and invite records. A project in
 
 Skip the actor, no-op edits, card reordering within one status, and automatic task moves caused by deleting a status. Combine overlapping recipient roles into one message for the same change. Group content and status edits for the same task and recipient over five minutes. Check current project access before sending and link to the task. Use the same rules for web, bulk, and MCP mutations.
 
+Each user can turn off assignment, mention, and task update emails with the Email notifications switch in account settings. It is on by default. Check it at delivery so it also covers queued mail. Invitations and sign-in codes ignore it.
+
 ## Implementation order and acceptance checks
 
 1. Verify SMTP submission from a test Worker. Add shared configuration checks and tests for absent, incomplete, valid, and temporarily failing SMTP. Use a controlled inbox for end-to-end mail checks.

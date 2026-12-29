@@ -54,7 +54,11 @@ async function mailForJob(db: DrizzleD1Database, origin: string, job: MailJob): 
       .innerJoin(team, eq(team.id, project.teamId))
       .innerJoin(user, eq(user.id, comment.userId))
       .innerJoin(teamMember, and(eq(teamMember.teamId, team.id), eq(teamMember.userId, job.recipient)))
-      .innerJoin(mentionRecipient, and(eq(mentionRecipient.id, teamMember.userId), eq(mentionRecipient.emailVerified, true)))
+      .innerJoin(mentionRecipient, and(
+        eq(mentionRecipient.id, teamMember.userId),
+        eq(mentionRecipient.emailVerified, true),
+        eq(mentionRecipient.emailNotifications, true),
+      ))
       .where(eq(comment.id, job.targetId)).get();
     if (!target?.mentions?.some(({ userId }) => userId === job.recipient)) return null;
 
@@ -68,7 +72,9 @@ async function mailForJob(db: DrizzleD1Database, origin: string, job: MailJob): 
   }
 
   const recipient = await db.select({ email: user.email }).from(user)
-    .where(and(eq(user.id, job.recipient), eq(user.emailVerified, true))).get();
+    .where(and(
+      eq(user.id, job.recipient), eq(user.emailVerified, true), eq(user.emailNotifications, true),
+    )).get();
   if (!recipient) return null;
 
   const target = await db.select({

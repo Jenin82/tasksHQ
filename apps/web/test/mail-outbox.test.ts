@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { expect, it, vi } from "vitest";
 import {
@@ -7,10 +7,12 @@ import {
   claimInvites,
   createProject,
   createTask,
+  getEmailNotifications,
   inviteToTeam,
   moveTask,
   removeTeamMember,
   revokeTeamInvite,
+  setEmailNotifications,
   setReportingLead,
   updateTask,
 } from "@tasks/core/domain";
@@ -257,4 +259,51 @@ it("deduplicates comment mentions, skips the author, and checks recipient access
   expect(sent[0].text).toContain(comment.body);
   expect(sent[0].text).toContain(`https://tasks.example/${team.slug}/${project.slug}/${created.key}`);
   expect(await jobsFor(comment.id)).toEqual([]);
+});
+
+it("sends no assignment, update or mention email to someone who turned email off, and still sends invites", async () => {
+  const { team, project } = await freshProject("outbox-opted-out");
+  const inviteEmail = "opted-out-invite@outbox.test";
+  await db.insert(user).values({ id: "outbox-invitee", name: "Invitee", email: inviteEmail, emailVerified: true, emailNotifications: false });
+
+  async function deliver(title: string) {
+    const assigned = await createTask(context(), { projectId: project.id, title, assigneeUserId: reportId });
+    const reported = await createTask(context(ownerId, false), { projectId: project.id, title, reporterUserId: reportId });
+    await updateTask(context(editorId), { taskId: reported.id, description: "Changed" });
+    const comment = await addComment(context(), { taskId: assigned.id, ...taggedComment([reportId, editorId]) });
+    // Turning email off also covers mail that was queued before.
+    const targets = [assigned.id, reported.id, comment.id];
+    await db.update(mailOutbox).set({ readyAt: 0 }).where(inArray(mailOutbox.targetId, targets));
+    const queued = (await Promise.all(targets.map(recipientsFor))).flat();
+    return {
+      queued,
+      async drain() {
+        const send = vi.fn(async (_message: { to: string; subject: string }) => {});
+        await drainMailOutbox(db, "https://tasks.example", send);
+        expect((await Promise.all(targets.map(jobsFor))).flat()).toEqual([]);
+        return send.mock.calls.map(([message]) => message);
+      },
+    };
+  }
+  const reportEmail = `${reportId}@outbox.test`;
+
+  const off = await deliver("While off");
+  expect(off.queued).toEqual([
+    `assignment:${reportId}`, `task_update:${reportId}`, `comment_mention:${editorId}`, `comment_mention:${reportId}`,
+  ]);
+  await inviteToTeam(context(), { teamId: team.id, email: inviteEmail, role: "member" });
+  await setEmailNotifications(context(reportId), { enabled: false });
+  expect(await getEmailNotifications(context(reportId))).toBe(false);
+  // Only the actor's own setting changes.
+  expect(await getEmailNotifications(context(editorId))).toBe(true);
+
+  const sent = await off.drain();
+  expect(sent.filter(({ to }) => to === reportEmail)).toEqual([]);
+  expect(sent.filter(({ to }) => to === `${editorId}@outbox.test`)).toHaveLength(1);
+  expect(sent.filter(({ to }) => to === inviteEmail)).toHaveLength(1);
+
+  await setEmailNotifications(context(reportId), { enabled: true });
+  const on = await (await deliver("While on")).drain();
+  expect(on.filter(({ to }) => to === reportEmail).map(({ subject }) => subject.split(/[: ]/)[0]).sort())
+    .toEqual(["Assigned", "Task", "You"]);
 });

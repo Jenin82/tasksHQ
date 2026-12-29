@@ -11,6 +11,10 @@ export const user = sqliteTable("user", {
   image: text("image"),
   // IANA zone for time-tracking day boundaries; null until the user sets one.
   timezone: text("timezone"),
+  // Work item emails only. Invitations and sign-in codes ignore it.
+  emailNotifications: integer("email_notifications", { mode: "boolean" })
+    .default(true)
+    .notNull(),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
     .notNull(),

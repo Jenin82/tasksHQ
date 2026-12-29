@@ -10,6 +10,15 @@ export type ChangelogEntry = {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    id: "2026-12-29-email-notifications",
+    date: "2026-12-29",
+    title: "Choose whether TasksHQ emails you",
+    items: [
+      "Account settings has an Email notifications switch. Turn it off to stop emails about assignments, mentions and work item updates, and back on at any time.",
+      "The switch starts on, so nothing changes until you use it. Invitations and sign-in codes are always sent.",
+    ],
+  },
+  {
     id: "2026-11-19-org-time-and-reporting",
     date: "2026-11-19",
     title: "One Time page, Super admins and team admins",

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type FormEvent } from "react";
+import { EmailNotificationsSetting } from "@/components/email-notifications-setting";
 import { ProfileAvatar } from "@/components/profile-avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -17,13 +18,14 @@ export function ProfilePhotoDialog({ user, open, onOpenChange, restoreFocus }: {
   const [pending, setPending] = useState(false);
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!pending) onOpenChange(next); }}>
-      <DialogContent closeDisabled={pending} onCloseAutoFocus={(event) => {
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto" closeDisabled={pending} onCloseAutoFocus={(event) => {
         event.preventDefault();
         restoreFocus();
       }}>
         <DialogTitle>Account settings</DialogTitle>
-        <DialogDescription>Your profile photo appears beside your name in TasksHQ.</DialogDescription>
+        <DialogDescription>Manage your profile photo and email notifications.</DialogDescription>
         <ProfilePhotoForm user={user} pending={pending} setPending={setPending} />
+        <EmailNotificationsSetting />
       </DialogContent>
     </Dialog>
   );
@@ -90,7 +92,7 @@ function ProfilePhotoForm({ user, pending, setPending }: {
           aria-describedby={`${inputId}-hint`}
           onChange={(event) => setFile(event.currentTarget.files?.[0] ?? null)}
         />
-        <p id={`${inputId}-hint`} className="text-xs text-foreground/60">PNG, JPEG, WebP, GIF, or AVIF up to 5 MB.</p>
+        <p id={`${inputId}-hint`} className="text-xs text-foreground/60">Appears beside your name. PNG, JPEG, WebP, GIF, or AVIF up to 5 MB.</p>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {notice && <p role="status" className="text-sm">{notice}</p>}

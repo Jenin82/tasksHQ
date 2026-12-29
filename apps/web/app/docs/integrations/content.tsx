@@ -41,6 +41,11 @@ export const sections: GuideSection[] = [
             TasksHQ skips the person who made the change and groups edits for each work item and recipient into five-minute batches.
           </li>
         </ul>
+        <p>
+          Assignment, mention, and work item update emails are on by default. To stop or restart them for yourself,
+          open the account menu, choose <strong>Account settings</strong>, and use the <strong>Email notifications</strong> switch.
+          Invitations and sign-in codes are always sent.
+        </p>
         <Note>
           Email delivery and sign-in by email code depend on <DocLink topic="integrations" section="email-setup">SMTP configuration</DocLink>.
         </Note>
